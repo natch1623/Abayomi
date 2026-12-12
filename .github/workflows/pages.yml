@@ -55,7 +55,7 @@ jobs:
       - name: Agregar la invitación
         run: |
           mkdir -p dist/invitacion
-          cp "Invitacion cita 2/index.html" "Invitacion cita 2/portada.png" dist/invitacion/
+          cp "Invitacion cita 2/index.html" "Invitacion cita 2/portada.png" "Invitacion cita 2/arte-final.js" dist/invitacion/
 
       - name: Comprobar que no se publican las fotos personales
         # Red de seguridad: si algún día Fotos/ o web/Fotos/ acabaran en el
