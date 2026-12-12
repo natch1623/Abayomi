@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121024">
+  <title>Una cita contigo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --space: #121024;
+      --ink: #251635;
+      --paper: #fbfaff;
+      --violet: #6b3fd8;
+      --blue: #2f6be8;
+      --gold: #f0a02c;
+      --rose: #e83a56;
+      --ease-out: cubic-bezier(.23, 1, .32, 1);
+      font-family: system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      min-height: 100svh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 32px 24px;
+      background: radial-gradient(ellipse at 50% 43%, #302149, transparent 62%), var(--space);
+    }
+    .sky {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .star, .fragment, .eye { position: absolute; left: var(--x); top: var(--y); }
+    .star {
+      width: var(--size);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      color: var(--color);
+      background: currentColor;
+      box-shadow: 0 0 9px currentColor;
+      opacity: var(--alpha);
+    }
+    .stage { position: relative; width: min(100%, 480px); }
+    button, a { touch-action: manipulation; }
+    button { cursor: pointer; font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #2f6be8; outline-offset: 4px; }
+    h1:focus { outline: none; }
+    .envelope {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      align-content: end;
+      gap: 20px;
+      width: 100%;
+      aspect-ratio: 1.5;
+      min-height: 222px;
+      isolation: isolate;
+      padding: 30px;
+      overflow: hidden;
+      border: 1px solid #fcf3ff9e;
+      border-radius: 7px;
+      color: var(--ink);
+      background:
+        linear-gradient(145deg, transparent 49.7%, #56387540 50%, transparent 50.4%) left / 50% 100% no-repeat,
+        linear-gradient(215deg, transparent 49.7%, #56387540 50%, transparent 50.4%) right / 50% 100% no-repeat,
+        linear-gradient(118deg, #e4ddff, #fdf5fa 53%, #f6caaf);
+      box-shadow: 0 20px 75px #070410bb, 0 0 42px #a37aff36;
+    }
+    .envelope::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0 0 24%;
+      content: "";
+      clip-path: polygon(0 0, 100% 0, 100% 10%, 51% 88%, 49% 88%, 0 10%);
+      background:
+        radial-gradient(ellipse at 72% 13%, #ffd28d, transparent 44%),
+        radial-gradient(ellipse at 15% 31%, #a8b8f0, transparent 48%),
+        linear-gradient(140deg, #cab4fb, #f8f2ff 52%, #f2b5c8);
+      box-shadow: inset 0 -38px 53px #a374dc55;
+    }
+    .seal {
+      display: grid;
+      place-items: center;
+      width: 68px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid #ffefffb0;
+      color: #392463;
+      font: 34px Georgia, serif;
+      background:
+        radial-gradient(circle at 42% 40%, #fff, #ece0fc 22%, transparent 42%),
+        radial-gradient(circle at 74% 25%, #ffc07c, transparent 42%),
+        radial-gradient(circle at 30% 65%, #90afff, transparent 50%),
+        linear-gradient(145deg, var(--violet), #e6b5e2 60%, var(--rose));
+      box-shadow: 0 4px 18px #633ca74f, inset 0 0 10px #fff8;
+    }
+    .open-label { font: 22px Georgia, serif; }
+    .paper {
+      position: relative;
+      isolation: isolate;
+      padding: 48px clamp(24px, 7vw, 56px);
+      border: 1px solid #fff9;
+      border-radius: 7px;
+      color: var(--ink);
+      text-align: center;
+      background:
+        radial-gradient(ellipse at 100% 1%, #ffdbb7, transparent 39%),
+        radial-gradient(ellipse at 0% 9%, #c9b6ff, transparent 42%),
+        radial-gradient(ellipse at 0% 100%, #b9ccff, transparent 36%),
+        radial-gradient(ellipse at 100% 100%, #efbbd5, transparent 42%),
+        var(--paper);
+      box-shadow: 0 20px 75px #070410bb, 0 0 44px #a37aff45;
+    }
+    .paper::before {
+      position: absolute;
+      inset: 12px;
+      z-index: -1;
+      border: 1px solid #7151a04d;
+      border-radius: 3px;
+      content: "";
+      pointer-events: none;
+    }
+    .mark { display: block; color: #6740a5; font: 33px/1 Georgia, serif; margin-bottom: 16px; }
+    h1 {
+      margin: 0;
+      font: italic 500 clamp(2.15rem, 9vw, 3.75rem)/1 Georgia, serif;
+      letter-spacing: -.055em;
+      text-wrap: balance;
+    }
+    p { margin: 18px 0 0; line-height: 1.55; }
+    .note { max-width: 27ch; margin-inline: auto; }
+    .details { border-top: 1px solid #7151a04d; padding-top: 18px; margin-top: 24px; }
+    time, .place { display: block; }
+    time { font-weight: 700; }
+    .place { margin-top: 4px; }
+    .map { display: inline-block; margin-top: 9px; color: #432373; text-underline-offset: 4px; }
+    .accept {
+      display: block;
+      margin: 25px auto 0;
+      padding: 13px 28px;
+      border: 1px solid #7852a0;
+      border-radius: 4px;
+      color: #fff;
+      background: #382056;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .accept:hover { background: #4b2876; }
+      .envelope:hover .open-label { text-decoration: underline; text-underline-offset: 5px; }
+    }
+    .distortion {
+      position: absolute;
+      pointer-events: none;
+      inset: var(--inset, 0);
+    }
+    .fragment, .eye {
+      width: var(--size);
+      transform: translate(-50%, -50%) rotate(var(--turn));
+      opacity: var(--visible, 0);
+      transition: opacity 260ms var(--ease-out);
+    }
+    .fragment {
+      aspect-ratio: var(--ratio);
+      background: #11091e;
+      clip-path: polygon(8% 22%, 62% 5%, 93% 33%, 100% 72%, 31% 100%, 0 65%);
+      border-top: 2px solid var(--color);
+    }
+    .eye {
+      aspect-ratio: 2;
+      background:
+        radial-gradient(ellipse, #10091a 0 15%, var(--color) 16% 42%, #eee4ff 44% 59%, transparent 61%);
+      filter: drop-shadow(0 0 7px var(--color));
+    }
+    .remnant {
+      --inset: 8%;
+      position: relative;
+      aspect-ratio: 1;
+      width: 100%;
+    }
+    .remnant::before {
+      position: absolute;
+      inset: 17% 9%;
+      content: "";
+      background: #0b0714;
+      clip-path: polygon(5% 35%, 25% 28%, 29% 6%, 64% 13%, 85% 4%, 81% 31%, 100% 51%, 83% 64%, 88% 91%, 61% 84%, 46% 100%, 25% 79%, 3% 78%, 15% 59%);
+    }
+    .preview {
+      margin: 22px auto 0;
+      text-align: center;
+      color: #ede4fd;
+      font-size: 13px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fragment, .eye { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <main class="stage">
+    <button class="envelope" type="button" id="envelope" aria-controls="letter" hidden>
+      <span class="seal" aria-hidden="true">✧</span>
+      <span class="open-label">Abrir la carta</span>
+    </button>
+
+    <article class="paper" id="letter" hidden>
+      <div class="distortion" id="edge" aria-hidden="true"></div>
+      <span class="mark" aria-hidden="true">✧</span>
+      <h1 tabindex="-1">¿Te vas de cita conmigo?</h1>
+      <p class="note">Tengo un plan para los dos. Tú solo dime que sí y yo me encargo del resto.</p>
+      <div class="details"></div>
+      <button class="accept" type="button">Sí, vamos</button>
+    </article>
+
+    <section class="remnant" id="remnant" aria-label="La carta se abstrajo por completo" hidden>
+      <div class="distortion" aria-hidden="true"></div>
+    </section>
+
+    <section class="paper" id="confirmation" hidden>
+      <span class="mark" aria-hidden="true">✧</span>
+      <h1 tabindex="-1">Entonces ya tenemos cita 🤍</h1>
+      <div class="details"></div>
+    </section>
+
+    <output class="preview" id="preview" aria-live="polite" hidden></output>
+  </main>
+
+  <template id="meeting">
+    <time datetime="2026-12-17T08:00:00-05:00">17 de diciembre · 8:00 a. m.</time>
+    <span class="place">Hospital Nicolás A. Solano</span>
+    <a class="map" href="https://w3w.co/espiga.noches.gustan" target="_blank" rel="noopener noreferrer">Ver punto de encuentro</a>
+  </template>
+
+  <script>
+    const closingTime = Date.parse("2026-12-14T23:59:00-05:00");
+    const hour = 60 * 60 * 1000;
+    const phases = [24 * hour, 12 * hour, 3 * hour, 30 * 60 * 1000, 0];
+    const phaseNames = ["Carta intacta", "Primeras señales", "Papel distorsionado", "Abstracción avanzada", "Al borde del cierre", "Abstracción completa"];
+    const colors = ["#6b3fd8", "#2f6be8", "#f0a02c", "#e83a56", "#b896ff"];
+    const storageKey = "pancito-cita-2026-12-17-confirmada";
+    const letter = document.querySelector("#letter");
+    const envelope = document.querySelector("#envelope");
+    const remnant = document.querySelector("#remnant");
+    const confirmation = document.querySelector("#confirmation");
+    const preview = document.querySelector("#preview");
+    let opened = false;
+    let accepted = false;
+    let previewPhase = null;
+    let previewAccepted = false;
+    let clock;
+
+    try {
+      accepted = localStorage.getItem(storageKey) === "yes";
+    } catch {
+      // A session still works when the browser blocks storage.
+    }
+
+    document.querySelectorAll(".details").forEach((details) => {
+      details.append(document.querySelector("#meeting").content.cloneNode(true));
+    });
+
+    function decoration(className, x, y, size, index, unit = "px") {
+      const node = document.createElement("i");
+      node.className = className;
+      node.style.setProperty("--x", x + "%");
+      node.style.setProperty("--y", y + "%");
+      node.style.setProperty("--size", size + unit);
+      node.style.setProperty("--color", colors[index % colors.length]);
+      node.style.setProperty("--turn", ((index * 47) % 93 - 46) + "deg");
+      node.style.setProperty("--ratio", 1 + (index % 4) * .65);
+      return node;
+    }
+
+    const sky = document.querySelector(".sky");
+    for (let i = 0; i < 96; i++) {
+      const star = decoration("star", (i * 61.73) % 100, (i * 33.39) % 100, i % 11 === 0 ? 3 : 1.5, i);
+      star.style.setProperty("--alpha", .32 + (i % 7) * .08);
+      sky.append(star);
+    }
+
+    const edge = document.querySelector("#edge");
+    const blemishes = Array.from({ length: 32 }, (_, i) => {
+      const side = i % 4;
+      const distance = 8 + ((i * 31) % 83);
+      const inset = (i * 7) % 6 - 1;
+      const x = side < 2 ? distance : side === 2 ? inset : 100 - inset;
+      const y = side > 1 ? distance : side === 0 ? inset : 100 - inset;
+      const node = decoration(i % 5 === 1 ? "eye" : "fragment", x, y, 4 + (i * 7) % 11, i, "%");
+      edge.append(node);
+      return node;
+    });
+
+    const silhouette = remnant.querySelector(".distortion");
+    for (let i = 0; i < 42; i++) {
+      const eye = i % 3 === 0;
+      const x = eye ? 24 + ((i * 17) % 55) : 8 + ((i * 37) % 84);
+      const y = eye ? 25 + ((i * 23) % 52) : 10 + ((i * 29) % 80);
+      const node = decoration(eye ? "eye" : "fragment", x, y, 5 + ((i * 7) % 15), i, "%");
+      node.style.setProperty("--visible", eye ? .95 : .8);
+      silhouette.append(node);
+    }
+
+    function render(moveFocus = false) {
+      clearTimeout(clock);
+      const remaining = closingTime - Date.now();
+      const phase = previewPhase ?? phases.filter((threshold) => remaining <= threshold).length;
+      const testing = previewPhase !== null;
+      const confirmed = testing ? previewAccepted : accepted;
+      const expired = phase === phases.length;
+
+      envelope.hidden = opened || testing || confirmed || expired;
+      letter.hidden = (!opened && !testing) || confirmed || expired;
+      confirmation.hidden = !confirmed;
+      remnant.hidden = !expired || confirmed;
+      preview.hidden = !testing;
+      preview.textContent = testing ? (phase + 1) + "/" + phaseNames.length + " · " + phaseNames[phase] : "";
+      blemishes.forEach((node, index) => {
+        node.style.setProperty("--visible", index < phase * 8 ? .28 + phase * .15 : 0);
+      });
+
+      if (moveFocus) document.querySelector(".paper:not([hidden]) h1")?.focus();
+      if (remaining > 0) {
+        const nextThreshold = phases.find((threshold) => remaining > threshold);
+        clock = setTimeout(render, Math.min(remaining - nextThreshold, 60_000));
+      }
+    }
+
+    envelope.addEventListener("click", () => {
+      opened = true;
+      render(true);
+    });
+
+    document.querySelector(".accept").addEventListener("click", () => {
+      if (previewPhase !== null) {
+        previewAccepted = true;
+      } else if (Date.now() < closingTime) {
+        accepted = true;
+        try {
+          localStorage.setItem(storageKey, "yes");
+        } catch {
+          // The visible confirmation remains available for this session.
+        }
+      }
+      render(true);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || event.repeat) return;
+
+      switch (event.code) {
+        case "ArrowRight":
+          previewPhase = previewPhase === null ? 0 : Math.min(phases.length, previewPhase + 1);
+          break;
+        case "ArrowLeft":
+          previewPhase = previewPhase === null ? phases.length : Math.max(0, previewPhase - 1);
+          break;
+        case "KeyR":
+          previewPhase = null;
+          break;
+        default:
+          return;
+      }
+
+      event.preventDefault();
+      previewAccepted = false;
+      render();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) render();
+    });
+    window.addEventListener("pageshow", () => render());
+    render();
+  </script>
+</body>
+</html>
