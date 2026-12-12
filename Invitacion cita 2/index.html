@@ -714,7 +714,7 @@
       <div class="receipt-actions">
         <a class="accept" data-live-contact href="https://wa.me/50765388315?text=S%C3%AD%2C%20vamos%20%F0%9F%A4%8D%20Te%20mando%20la%20tarjetita." target="_blank" rel="noopener noreferrer">Confirmar por WhatsApp</a>
       </div>
-      <img class="receipt" id="receipt" alt="Tarjeta de aceptación con un planeta y dos lunas. Dice «¡Sí, vamos!» y «Jueves 17 de diciembre»." width="1200" height="760" hidden>
+      <img class="receipt" id="receipt" alt="Tarjeta «¡Sí, vamos!» del jueves 17 de diciembre. El planeta violeta tiene un amanecer dorado y dos lunas, una verde y otra crema." width="1200" height="760" hidden>
       <div class="receipt-actions">
         <button class="secondary" id="share-receipt" type="button" hidden>Compartir imagen</button>
         <a class="secondary" id="download-receipt" download="si-vamos.png" hidden>Descargar imagen</a>
@@ -863,6 +863,128 @@
       art.restore();
     }
 
+    function paintPlanet(art) {
+      art.save();
+      art.translate(882, 374);
+      art.rotate(-.38);
+      for (let ring = 0; ring < 3; ring++) {
+        art.strokeStyle = ring === 1 ? "#f3cf9f78" : "#baa3f45b";
+        art.beginPath();
+        art.ellipse(0, 0, 231 + ring * 15, 56 + ring * 14, 0, 0, Math.PI * 2);
+        art.stroke();
+      }
+
+      const surface = art.createRadialGradient(-75, -94, 6, 37, 46, 198);
+      surface.addColorStop(0, "#eadbff");
+      surface.addColorStop(.24, "#ad8de4");
+      surface.addColorStop(.5, "#5d5ab0");
+      surface.addColorStop(.78, "#443271");
+      surface.addColorStop(1, "#241b40");
+      art.fillStyle = surface;
+      art.beginPath();
+      art.arc(0, 0, 174, 0, Math.PI * 2);
+      art.fill();
+      art.save();
+      art.clip();
+
+      // Azul del álbum, lavanda y rosa en las nubes, con un amanecer cálido.
+      const tides = art.createLinearGradient(-175, -85, 166, 44);
+      tides.addColorStop(0, "#618dccbd");
+      tides.addColorStop(.48, "#9a83e7a3");
+      tides.addColorStop(1, "#db91bd2e");
+      art.fillStyle = tides;
+      art.beginPath();
+      art.moveTo(-185, -105);
+      art.bezierCurveTo(-76, -133, -89, -34, -7, -41);
+      art.bezierCurveTo(79, -50, 117, -125, 181, -94);
+      art.lineTo(179, 21);
+      art.bezierCurveTo(102, -35, 70, 51, -19, 47);
+      art.bezierCurveTo(-99, 42, -92, -41, -188, -15);
+      art.closePath();
+      art.fill();
+
+      const sunrise = art.createLinearGradient(-154, 53, 163, 75);
+      sunrise.addColorStop(0, "#f6cd9e14");
+      sunrise.addColorStop(.31, "#ffd89bbc");
+      sunrise.addColorStop(.57, "#ffe8b4f2");
+      sunrise.addColorStop(.79, "#e6a4ae90");
+      sunrise.addColorStop(1, "#9e76c644");
+      art.fillStyle = sunrise;
+      art.beginPath();
+      art.moveTo(-185, 45);
+      art.bezierCurveTo(-97, 93, -67, 70, -8, 38);
+      art.bezierCurveTo(64, 0, 111, 3, 185, 45);
+      art.bezierCurveTo(84, 24, 65, 56, 8, 85);
+      art.bezierCurveTo(-53, 117, -118, 112, -185, 60);
+      art.closePath();
+      art.fill();
+
+      const velvet = art.createLinearGradient(-140, 109, 158, 199);
+      velvet.addColorStop(0, "#7366b74d");
+      velvet.addColorStop(.69, "#382d6eb0");
+      velvet.addColorStop(1, "#272045d9");
+      art.fillStyle = velvet;
+      art.beginPath();
+      art.moveTo(-178, 110);
+      art.bezierCurveTo(-74, 175, 26, 110, 73, 96);
+      art.bezierCurveTo(116, 83, 142, 99, 175, 105);
+      art.lineTo(179, 181);
+      art.lineTo(-180, 181);
+      art.closePath();
+      art.fill();
+
+      art.lineWidth = 1.1;
+      art.strokeStyle = "#d8caff85";
+      for (let line = 0; line < 4; line++) {
+        art.beginPath();
+        art.moveTo(-137 + line * 5, -108 + line * 9);
+        art.bezierCurveTo(-64, -134 + line * 13, -68, -69 + line * 6, -18, -68 + line * 8);
+        art.bezierCurveTo(53, -66 + line * 9, 93, -124 + line * 8, 156, -106 + line * 9);
+        art.stroke();
+      }
+
+      for (let i = 0; i < 250; i++) {
+        const x = (i * i * 1.69 + i * 61.7) % 348 - 174;
+        const y = (i * i * 3.33 + i * 35.9) % 348 - 174;
+        art.fillStyle = i % 4 === 0 ? "#fff0c978" : "#e3d6ff44";
+        art.fillRect(x, y, i % 17 === 0 ? 2.2 : 1.05, i % 17 === 0 ? 2.2 : 1.05);
+      }
+      art.restore();
+
+      art.strokeStyle = "#f8dcbd9e";
+      art.lineWidth = 1.5;
+      art.beginPath();
+      art.arc(0, 0, 174, 0, Math.PI * 2);
+      art.stroke();
+      art.strokeStyle = "#f9d3a4aa";
+      art.beginPath();
+      art.ellipse(0, 0, 246, 70, 0, .08, Math.PI - .12);
+      art.stroke();
+
+      // «Te quiero» en morse, como los mensajes escondidos de las cartas.
+      const morse = ["-", ".", "--.-", "..-", "..", ".", ".-.", "---"];
+      let position = 2.49;
+      art.lineWidth = 2.5;
+      art.lineCap = "round";
+      art.fillStyle = art.strokeStyle = "#ffe1abbc";
+      morse.forEach((letter, index) => {
+        for (const mark of letter) {
+          art.beginPath();
+          if (mark === ".") {
+            art.arc(Math.cos(position) * 262, Math.sin(position) * 85, 1.4, 0, Math.PI * 2);
+            art.fill();
+          } else {
+            art.ellipse(0, 0, 262, 85, 0, position - .029, position);
+            art.stroke();
+            position -= .029;
+          }
+          position -= .031;
+        }
+        position -= index === 1 ? .13 : .07;
+      });
+      art.restore();
+    }
+
     function paintCard(sample = false) {
       const canvas = document.createElement("canvas");
       canvas.width = 1200;
@@ -876,8 +998,8 @@
       art.fillRect(0, 0, 1200, 760);
 
       const halo = art.createRadialGradient(894, 367, 110, 894, 367, 404);
-      halo.addColorStop(0, "#a98de3a3");
-      halo.addColorStop(.5, "#76559c43");
+      halo.addColorStop(0, "#b68be5a3");
+      halo.addColorStop(.5, "#94599c4e");
       halo.addColorStop(1, "#76559c00");
       art.fillStyle = halo;
       art.fillRect(0, 0, 1200, 760);
@@ -899,49 +1021,7 @@
       art.strokeStyle = "#e5ceff4d";
       art.strokeRect(45, 45, 1110, 670);
 
-      art.save();
-      art.translate(882, 374);
-      art.rotate(-.38);
-      for (let ring = 0; ring < 3; ring++) {
-        art.strokeStyle = ring === 1 ? "#f3cf9f83" : "#baa3f474";
-        art.beginPath();
-        art.ellipse(0, 0, 231 + ring * 15, 56 + ring * 14, 0, 0, Math.PI * 2);
-        art.stroke();
-      }
-
-      const surface = art.createRadialGradient(-76, -83, 8, 20, 26, 181);
-      surface.addColorStop(0, "#fff4dd");
-      surface.addColorStop(.33, "#dbc3ee");
-      surface.addColorStop(.68, "#8e7bd6");
-      surface.addColorStop(.91, "#5c468d");
-      surface.addColorStop(1, "#342754");
-      art.fillStyle = surface;
-      art.beginPath();
-      art.arc(0, 0, 174, 0, Math.PI * 2);
-      art.fill();
-      art.save();
-      art.clip();
-      const bands = ["#ffe7bc84", "#8a6fd673", "#fff3d374", "#be83b47c", "#7769be7c", "#f9b99166", "#9a8df0a5"];
-      for (let band = 0; band < bands.length; band++) {
-        const y = -113 + 36 * band;
-        art.lineWidth = 10 + (band % 3) * 5;
-        art.strokeStyle = bands[band];
-        art.beginPath();
-        art.moveTo(-187, y + 24);
-        art.bezierCurveTo(-92, y - 34, 39, y + 38, 179, y - 14);
-        art.stroke();
-      }
-      art.restore();
-      art.strokeStyle = "#ffe4c8ab";
-      art.lineWidth = 1.5;
-      art.beginPath();
-      art.arc(0, 0, 174, 0, Math.PI * 2);
-      art.stroke();
-      art.strokeStyle = "#f9d3a4c2";
-      art.beginPath();
-      art.ellipse(0, 0, 246, 70, 0, .08, Math.PI - .12);
-      art.stroke();
-      art.restore();
+      paintPlanet(art);
 
       // Paletas tomadas de los dos peluches que aparecen juntos en el álbum.
       paintMoon(art, 740, 172, 49, {
