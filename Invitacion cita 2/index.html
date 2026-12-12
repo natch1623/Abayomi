@@ -18,7 +18,7 @@
   <style>
     :root {
       color-scheme: dark;
-      --space: #110e22;
+      --space: #0d0a19;
       --ink: #251635;
       --paper: #fffaf2;
       --violet: #6b3fd8;
@@ -41,8 +41,9 @@
       place-items: center;
       padding: 32px 24px;
       background:
-        radial-gradient(ellipse at 26% 58%, #231740, transparent 52%),
-        radial-gradient(ellipse at 76% 75%, #3d223a, transparent 52%), var(--space);
+        radial-gradient(ellipse at 50% 42%, #302244 0, #191328 41%, transparent 70%),
+        radial-gradient(ellipse at 12% 70%, #251943, transparent 44%),
+        radial-gradient(ellipse at 87% 87%, #382035, transparent 48%), var(--space);
     }
     .sky {
       position: fixed;
@@ -54,11 +55,39 @@
       position: absolute;
       inset: 9% 8%;
       background:
-        radial-gradient(ellipse at 19% 65%, #6142b440, transparent 45%),
-        radial-gradient(ellipse at 80% 25%, #b85d8033, transparent 44%);
+        radial-gradient(ellipse at 17% 36%, #795ac75c 0, #4d2ca433 24%, transparent 56%),
+        radial-gradient(ellipse at 70% 67%, #bc558a35 0, transparent 47%),
+        radial-gradient(ellipse at 97% 21%, #dd9b5f30 0, transparent 28%);
       content: "";
       animation: sky-drift 25s ease-in-out infinite alternate;
     }
+    .sky::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      background:
+        radial-gradient(circle, #f4d7a363 .7px, transparent 1.25px) 29px 19px / 97px 109px,
+        radial-gradient(circle, #d2b8ff53 .6px, transparent 1.25px) 76px 15px / 151px 139px;
+      mask-image: radial-gradient(ellipse at 50% 47%, transparent 9%, #0009 61%, #000);
+    }
+    .sky-rings {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: min(124vw, 1250px);
+      height: min(62vw, 540px);
+      border: 1px solid #e2b9a62f;
+      border-radius: 50%;
+      transform: translate(-50%, -51%) rotate(-23deg);
+      mask-image: linear-gradient(90deg, #000 0, transparent 35%, transparent 66%, #000 94%);
+    }
+    .sky-rings::before, .sky-rings::after {
+      position: absolute;
+      inset: 9%;
+      border: 1px solid #c2a7ee37;
+      border-radius: 50%;
+      content: "";
+    }
+    .sky-rings::after { inset: -12%; border-color: #b090ff26; }
     .star {
       position: absolute;
       left: var(--x);
@@ -74,6 +103,16 @@
     .star[data-twinkle] {
       animation: twinkle var(--tempo) ease-in-out var(--delay) infinite alternate;
     }
+    .star[data-flare]::before, .star[data-flare]::after {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: 9px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, currentColor, transparent);
+      content: "";
+      transform: translate(-50%, -50%);
+    }
+    .star[data-flare]::after { transform: translate(-50%, -50%) rotate(90deg); }
     .stage { position: relative; width: min(100%, 510px); min-width: 0; }
     button, a { touch-action: manipulation; }
     button { cursor: pointer; font: inherit; }
@@ -169,12 +208,13 @@
       text-align: center;
       background:
         repeating-linear-gradient(105deg, transparent 0 3px, #543b7720 4px, transparent 5px 8px) 0 0 / 100% 3px no-repeat,
+        radial-gradient(circle at 16% 17%, #ffffff57 0 .42px, transparent .93px) 0 0 / 9px 11px,
         radial-gradient(ellipse at 110% 1%, #f7cf9abf, transparent 43%),
         radial-gradient(ellipse at -10% 20%, #c7b5f5bf, transparent 46%),
         radial-gradient(ellipse at 0% 100%, #c6d1f2bb, transparent 40%),
         radial-gradient(ellipse at 100% 100%, #e9bfd4b0, transparent 49%),
         var(--paper);
-      box-shadow: 0 20px 75px #070410bb, 0 0 44px #a37aff45;
+      box-shadow: 0 22px 75px #070410bd, 0 0 52px #a37aff3d, inset 0 0 34px #9c64b626;
     }
     .paper::before {
       position: absolute;
@@ -184,6 +224,23 @@
       border-radius: 3px;
       content: "";
       pointer-events: none;
+    }
+    .paper::after {
+      position: absolute;
+      inset: 9px;
+      pointer-events: none;
+      color: #93639fa0;
+      content: "";
+      background:
+        linear-gradient(currentColor, currentColor) left top / 18px 1px,
+        linear-gradient(currentColor, currentColor) left top / 1px 18px,
+        linear-gradient(currentColor, currentColor) right top / 18px 1px,
+        linear-gradient(currentColor, currentColor) right top / 1px 18px,
+        linear-gradient(currentColor, currentColor) left bottom / 18px 1px,
+        linear-gradient(currentColor, currentColor) left bottom / 1px 18px,
+        linear-gradient(currentColor, currentColor) right bottom / 18px 1px,
+        linear-gradient(currentColor, currentColor) right bottom / 1px 18px;
+      background-repeat: no-repeat;
     }
     #letter > :not(.distortion) { position: relative; z-index: 1; }
     .paper:not([hidden]) { animation: paper-in var(--reveal-duration) var(--ease-glide) both; }
@@ -201,6 +258,7 @@
       margin-bottom: 13px;
       color: #6740a5;
       font: 30px/1 Georgia, serif;
+      text-shadow: 0 0 14px #b08bfd97;
     }
     .mark::before, .mark::after {
       width: 36px;
@@ -223,11 +281,20 @@
       text-wrap: pretty;
     }
     .salutation { display: block; margin-bottom: 5px; font-style: italic; }
-    .signoff { margin: 14px 0 0; color: #553775; font: italic 1.05rem Georgia, serif; }
+    .signoff {
+      width: fit-content;
+      margin: 17px auto 0;
+      padding: 0 11px 3px;
+      border-bottom: 1px solid #9468a344;
+      color: #553775;
+      font: italic 1.05rem Georgia, serif;
+    }
     .details {
       margin: 17px auto 0;
       padding: 6px 4px 2px;
       border-block: 1px solid #7151a04d;
+      background: linear-gradient(115deg, #fffaff58, #ffffff9c 46%, #ffedcb4a);
+      box-shadow: 0 6px 11px -10px #54337d95;
     }
     .place { display: block; }
     time {
@@ -273,13 +340,16 @@
       padding: 8px 9px;
       border: 1px solid #7151a02e;
       border-radius: 3px;
-      background: #ffffff70;
+      background: linear-gradient(110deg, #faf1ffb9, #fffbf0a3);
       font-size: .875rem;
       line-height: 1.36;
       transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
     }
     .hint-symbol {
-      color: #624088;
+      align-self: start;
+      border-radius: 50%;
+      color: #614085;
+      background: #eadbf6a0;
       text-align: center;
     }
     @starting-style {
@@ -345,7 +415,9 @@
       width: 100%;
       height: auto;
       margin-top: 18px;
-      border-radius: 5px;
+      border: 1px solid #b69dca;
+      border-radius: 8px;
+      box-shadow: 0 10px 24px #29153849, 0 0 0 4px #ffffff60;
     }
     .receipt:not([hidden]) { animation: receipt-in 600ms var(--ease-glide) both; }
     .share-note { margin: 8px 0 0; font-size: .9rem; }
@@ -600,7 +672,7 @@
   </style>
 </head>
 <body>
-  <div class="sky" aria-hidden="true"></div>
+  <div class="sky" aria-hidden="true"><i class="sky-rings"></i></div>
   <main class="stage">
     <p class="preview-label" id="preview-label" hidden>Vista de prueba · no confirma la cita</p>
     <button class="envelope" type="button" id="envelope" aria-controls="letter" hidden>
@@ -745,65 +817,117 @@
       items: Array.from(section.querySelectorAll(".hint")),
     }));
 
-    function paintCard(forSharingLink = false, sample = false) {
+    function paintCard(sample = false) {
       const canvas = document.createElement("canvas");
       canvas.width = 1200;
       canvas.height = 760;
       const art = canvas.getContext("2d");
-      const backdrop = art.createLinearGradient(80, 660, 1120, 90);
-      backdrop.addColorStop(0, "#d9c8fa");
-      backdrop.addColorStop(.5, "#fff7fa");
-      backdrop.addColorStop(1, "#f2c09f");
+      const backdrop = art.createLinearGradient(80, 110, 1120, 700);
+      backdrop.addColorStop(0, "#100c21");
+      backdrop.addColorStop(.56, "#231637");
+      backdrop.addColorStop(1, "#39243f");
       art.fillStyle = backdrop;
       art.fillRect(0, 0, 1200, 760);
 
-      art.strokeStyle = "#6b3e8d88";
-      art.lineWidth = 2;
-      art.strokeRect(37, 37, 1126, 686);
-      art.strokeStyle = "#ffffffc9";
-      art.strokeRect(48, 48, 1104, 664);
+      const halo = art.createRadialGradient(894, 367, 110, 894, 367, 404);
+      halo.addColorStop(0, "#a98de3a3");
+      halo.addColorStop(.5, "#76559c43");
+      halo.addColorStop(1, "#76559c00");
+      art.fillStyle = halo;
+      art.fillRect(0, 0, 1200, 760);
 
-      art.strokeStyle = "#8056aa63";
+      for (let i = 0; i < 185; i++) {
+        const x = 46 + ((i * i * 1.49 + i * 93.7) % 1108);
+        const y = 46 + ((i * i * 2.91 + i * 57.3) % 668);
+        const size = i % 19 === 0 ? 2.1 : 1;
+        art.fillStyle = i % 3 === 0 ? "#f6c38d73" : "#e3d1ff62";
+        art.beginPath();
+        art.arc(x, y, size, 0, Math.PI * 2);
+        art.fill();
+      }
+
+      art.strokeStyle = "#d3a877aa";
       art.lineWidth = 2;
-      for (let ring = 0; ring < 4; ring++) {
+      art.strokeRect(34, 34, 1132, 692);
+      art.lineWidth = 1;
+      art.strokeStyle = "#e5ceff4d";
+      art.strokeRect(45, 45, 1110, 670);
+
+      art.save();
+      art.translate(882, 374);
+      art.rotate(-.38);
+      for (let ring = 0; ring < 3; ring++) {
+        art.strokeStyle = ring === 1 ? "#f3cf9f83" : "#baa3f474";
         art.beginPath();
-        art.ellipse(1080, 118, 134 + ring * 19, 31 + ring * 9, -.53, 0, Math.PI * 2);
-        art.stroke();
-        art.beginPath();
-        art.ellipse(115, 650, 142 + ring * 19, 33 + ring * 8, -.53, 0, Math.PI * 2);
+        art.ellipse(0, 0, 231 + ring * 15, 56 + ring * 14, 0, 0, Math.PI * 2);
         art.stroke();
       }
 
-      const glow = art.createRadialGradient(584, 163, 5, 600, 182, 76);
-      glow.addColorStop(0, "#fffaff");
-      glow.addColorStop(.48, "#d1bbff");
-      glow.addColorStop(.75, "#a387e4");
-      glow.addColorStop(1, "#7249b6");
+      const surface = art.createRadialGradient(-76, -83, 8, 20, 26, 181);
+      surface.addColorStop(0, "#fff4dd");
+      surface.addColorStop(.33, "#dbc3ee");
+      surface.addColorStop(.68, "#8e7bd6");
+      surface.addColorStop(.91, "#5c468d");
+      surface.addColorStop(1, "#342754");
+      art.fillStyle = surface;
       art.beginPath();
-      art.arc(600, 181, 67, 0, Math.PI * 2);
-      art.fillStyle = glow;
+      art.arc(0, 0, 174, 0, Math.PI * 2);
       art.fill();
-      art.strokeStyle = "#fff9";
-      art.stroke();
-      art.textAlign = "center";
-      art.textBaseline = "middle";
-      art.fillStyle = "#382255";
-      art.font = "74px Georgia, serif";
-      art.fillText("✧", 600, 183);
-      art.font = forSharingLink ? "italic 94px Georgia, serif" : "italic 116px Georgia, serif";
-      art.fillText(forSharingLink ? "Una cita contigo" : "¡Sí, vamos!", 600, 360);
-      art.font = "40px Georgia, serif";
-      art.fillText(forSharingLink ? "Una carta de Ameth para ti" : "Acepto tu invitación", 600, 473);
-      if (!forSharingLink) {
-        art.font = "29px system-ui, sans-serif";
-        art.fillText("Jueves 17 de diciembre · 8:00 a. m.", 600, 572);
+      art.save();
+      art.clip();
+      const bands = ["#ffe7bc84", "#8a6fd673", "#fff3d374", "#be83b47c", "#7769be7c", "#f9b99166", "#9a8df0a5"];
+      for (let band = 0; band < bands.length; band++) {
+        const y = -113 + 36 * band;
+        art.lineWidth = 10 + (band % 3) * 5;
+        art.strokeStyle = bands[band];
+        art.beginPath();
+        art.moveTo(-187, y + 24);
+        art.bezierCurveTo(-92, y - 34, 39, y + 38, 179, y - 14);
+        art.stroke();
       }
+      art.restore();
+      art.strokeStyle = "#ffe4c8ab";
+      art.lineWidth = 1.5;
+      art.beginPath();
+      art.arc(0, 0, 174, 0, Math.PI * 2);
+      art.stroke();
+      art.strokeStyle = "#f9d3a4c2";
+      art.beginPath();
+      art.ellipse(0, 0, 246, 70, 0, .08, Math.PI - .12);
+      art.stroke();
+      art.restore();
+
+      art.textAlign = "left";
+      art.textBaseline = "middle";
+      art.fillStyle = "#f7d5aa";
+      art.font = "44px Georgia, serif";
+      art.fillText("✧", 93, 183);
+      art.fillStyle = "#fdf1e8";
+      art.font = "italic 113px Georgia, serif";
+      art.fillText("¡Sí, vamos!", 88, 312);
+      art.font = "38px Georgia, serif";
+      art.fillStyle = "#eee0f6";
+      art.fillText("Acepto tu invitación", 96, 411);
+
+      art.strokeStyle = "#ebc493a0";
+      art.lineWidth = 1.4;
+      art.beginPath();
+      art.moveTo(96, 471);
+      art.lineTo(519, 471);
+      art.stroke();
+      art.fillStyle = "#f5d9b9";
+      art.font = "bold 34px system-ui, sans-serif";
+      art.fillText("Jueves 17 de diciembre", 96, 522);
+      art.fillStyle = "#f3e8fb";
+      art.font = "32px system-ui, sans-serif";
+      art.fillText("8:00 a. m.", 96, 573);
+
       if (sample) {
-        art.fillStyle = "#573979";
-        art.fillRect(290, 636, 620, 42);
-        art.fillStyle = "#fffaf2";
+        art.fillStyle = "#f6d9b6";
+        art.fillRect(96, 637, 489, 44);
+        art.fillStyle = "#29173d";
         art.font = "bold 23px system-ui, sans-serif";
-        art.fillText("MUESTRA · NO CONFIRMA LA CITA", 600, 658);
+        art.fillText("MUESTRA · NO CONFIRMA LA CITA", 113, 660);
       }
       return canvas;
     }
@@ -815,7 +939,7 @@
       receiptFile = null;
       receipt.hidden = shareReceipt.hidden = downloadReceipt.hidden = shareNote.hidden = true;
       if (receiptUrl) URL.revokeObjectURL(receiptUrl);
-      paintCard(false, sample).toBlob((blob) => {
+      paintCard(sample).toBlob((blob) => {
         if (request !== receiptRequest) return;
         if (!blob) {
           shareNote.textContent = "Recarga la carta para volver a preparar la imagen.";
@@ -877,6 +1001,7 @@
       const star = decoration("star", (i * 61.73) % 100, (i * 33.39) % 100, i % 11 === 0 ? 3 : 1.5, i);
       star.style.setProperty("--alpha", .32 + (i % 7) * .08);
       star.toggleAttribute("data-twinkle", i % 5 === 0);
+      star.toggleAttribute("data-flare", i % 13 === 0);
       sky.append(star);
     }
 
