@@ -53,13 +53,12 @@
     }
     .sky::before {
       position: absolute;
-      inset: 9% 8%;
+      inset: -3%;
       background:
-        radial-gradient(ellipse at 17% 36%, #795ac75c 0, #4d2ca433 24%, transparent 56%),
-        radial-gradient(ellipse at 70% 67%, #bc558a35 0, transparent 47%),
-        radial-gradient(ellipse at 97% 21%, #dd9b5f30 0, transparent 28%);
+        radial-gradient(ellipse at 50% 46%, #130d2392 0, #130d2320 52%, transparent 81%),
+        url("./cielo-de-la-carta.webp") center / cover no-repeat;
       content: "";
-      animation: sky-drift 25s ease-in-out infinite alternate;
+      animation: sky-drift 32s ease-in-out infinite alternate;
     }
     .sky::after {
       position: absolute;
@@ -68,7 +67,8 @@
       background:
         radial-gradient(circle, #f4d7a363 .7px, transparent 1.25px) 29px 19px / 97px 109px,
         radial-gradient(circle, #d2b8ff53 .6px, transparent 1.25px) 76px 15px / 151px 139px;
-      mask-image: radial-gradient(ellipse at 50% 47%, transparent 9%, #0009 61%, #000);
+      opacity: .65;
+      mask-image: radial-gradient(ellipse at 50% 47%, transparent 22%, #0009 67%, #000);
     }
     .sky-rings {
       position: absolute;
@@ -579,8 +579,8 @@
       to { opacity: 1; transform: scale(1.035) rotate(2deg); }
     }
     @keyframes sky-drift {
-      from { opacity: .48; transform: translate3d(-2%, 1%, 0) scale(1); }
-      to { opacity: .83; transform: translate3d(2%, -1%, 0) scale(1.07); }
+      from { opacity: .83; transform: translate3d(-1%, .5%, 0) scale(1); }
+      to { opacity: 1; transform: translate3d(1%, -.5%, 0) scale(1.04); }
     }
     @keyframes twinkle {
       from { opacity: .19; transform: scale(.75); }
@@ -658,6 +658,9 @@
       }
       .letter-actions .accept { padding-inline: 6px; }
       .letter-actions .secondary { padding-inline: 2px; font-size: .82rem; }
+    }
+    @media (orientation: portrait) {
+      .sky::before { background-size: 100% 100%, 100% 100%; }
     }
     @media (prefers-reduced-motion: reduce) {
       .sky::before, .star[data-twinkle], .paper:not([hidden]), .paper > *,
