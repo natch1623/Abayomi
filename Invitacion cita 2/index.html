@@ -304,6 +304,25 @@
       color: #ede4fd;
       font-size: 13px;
     }
+    .preview-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .preview-controls button {
+      min-height: 44px;
+      padding: 8px 13px;
+      border: 1px solid #a285cc;
+      border-radius: 5px;
+      color: #fff4ff;
+      background: #382056;
+    }
+    .preview-controls button[aria-disabled="true"] {
+      opacity: .48;
+      cursor: default;
+    }
     @media (prefers-reduced-motion: reduce) {
       .distortion *, .distortion::before, .distortion::after, .distortion *::before,
       .remnant::before, .shadow { animation: none; transition: none; }
@@ -339,7 +358,14 @@
       <div class="details"></div>
     </section>
 
-    <output class="preview" id="preview" aria-live="polite" hidden></output>
+    <section class="preview" id="preview-panel" aria-label="Vista de prueba" hidden>
+      <output id="preview" aria-live="polite"></output>
+      <div class="preview-controls">
+        <button id="previous-phase" type="button">Retroceder</button>
+        <button id="next-phase" type="button">Avanzar</button>
+        <button id="leave-preview" type="button">Salir de la prueba</button>
+      </div>
+    </section>
   </main>
 
   <template id="meeting">
@@ -359,10 +385,14 @@
     const envelope = document.querySelector("#envelope");
     const remnant = document.querySelector("#remnant");
     const confirmation = document.querySelector("#confirmation");
+    const previewPanel = document.querySelector("#preview-panel");
     const preview = document.querySelector("#preview");
+    const previousPhase = document.querySelector("#previous-phase");
+    const nextPhase = document.querySelector("#next-phase");
+    const currentUrl = new URL(location.href);
     let opened = false;
     let accepted = false;
-    let previewPhase = null;
+    let previewPhase = currentUrl.searchParams.get("vista") === "prueba" ? 0 : null;
     let previewAccepted = false;
     let clock;
 
@@ -467,8 +497,10 @@
       letter.hidden = (!opened && !testing) || confirmed || expired;
       confirmation.hidden = !confirmed;
       remnant.hidden = !expired || confirmed;
-      preview.hidden = !testing;
+      previewPanel.hidden = preview.hidden = !testing;
       preview.textContent = testing ? (phase + 1) + "/" + phaseNames.length + " · " + phaseNames[phase] : "";
+      previousPhase.setAttribute("aria-disabled", String(phase === 0));
+      nextPhase.setAttribute("aria-disabled", String(expired));
       edge.style.setProperty("--fracture", phase / 5);
       edge.style.setProperty("--stain", [0, .12, .29, .53, .84, 1][phase]);
       blemishes.forEach((node, index) => {
@@ -503,26 +535,40 @@
       render(true);
     });
 
-    document.addEventListener("keydown", (event) => {
-      if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || event.repeat) return;
-
-      switch (event.code) {
-        case "ArrowRight":
-          previewPhase = previewPhase === null ? 0 : Math.min(phases.length, previewPhase + 1);
-          break;
-        case "ArrowLeft":
-          previewPhase = previewPhase === null ? phases.length : Math.max(0, previewPhase - 1);
-          break;
-        case "KeyR":
-          previewPhase = null;
-          break;
-        default:
-          return;
-      }
-
-      event.preventDefault();
+    function stepPreview(direction) {
+      const next = previewPhase === null
+        ? direction > 0 ? 0 : phases.length
+        : Math.max(0, Math.min(phases.length, previewPhase + direction));
+      if (previewPhase === next) return;
+      previewPhase = next;
       previewAccepted = false;
       render();
+    }
+
+    function leavePreview() {
+      if (previewPhase === null) return;
+      previewPhase = null;
+      previewAccepted = false;
+      if (currentUrl.searchParams.has("vista")) {
+        currentUrl.searchParams.delete("vista");
+        history.replaceState(null, "", currentUrl);
+      }
+      render();
+      if (!envelope.hidden) envelope.focus();
+      else document.querySelector(".paper:not([hidden]) h1")?.focus();
+    }
+
+    previousPhase.addEventListener("click", () => stepPreview(-1));
+    nextPhase.addEventListener("click", () => stepPreview(1));
+    document.querySelector("#leave-preview").addEventListener("click", leavePreview);
+
+    document.addEventListener("keydown", (event) => {
+      if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || event.repeat) return;
+      if (event.code === "ArrowRight") stepPreview(1);
+      else if (event.code === "ArrowLeft") stepPreview(-1);
+      else if (event.code === "KeyR") leavePreview();
+      else return;
+      event.preventDefault();
     });
 
     document.addEventListener("visibilitychange", () => {
